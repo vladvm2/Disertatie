@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mock Router Site</title>
+</head>
+<body>
+  <h1>Mock Router Website</h1>
+
+  <button id="statusBtn">Get Status</button>
+  <button id="loginBtn">Login</button>
+
+  <pre id="output"></pre>
+
+  <script>
+    const output = document.getElementById("output");
+
+    document.getElementById("statusBtn").addEventListener("click", async () => {
+      try {
+        const res = await fetch("/api/status");
+        const text = await res.text();
+
+        try {
+          const data = JSON.parse(text);
+          output.textContent = JSON.stringify(data, null, 2);
+        } catch {
+          output.textContent = "Expected JSON but got:\n\n" + text;
+        }
+      } catch (err) {
+        output.textContent = err.message;
+      }
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            username: "admin",
+            password: "admin"
+          })
+        });
+
+        const text = await res.text();
+
+        try {
+          const data = JSON.parse(text);
+          output.textContent = JSON.stringify(data, null, 2);
+        } catch {
+          output.textContent = "Expected JSON but got:\n\n" + text;
+        }
+      } catch (err) {
+        output.textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>
